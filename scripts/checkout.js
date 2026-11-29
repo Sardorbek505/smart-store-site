@@ -1,6 +1,6 @@
 // A visible, idle story may load 3D. Everything else stays a static poster.
 // checkout-bundle:start
-const loadScene = () => import("../assets/checkout3d.b2caf8067709.js");
+const loadScene = () => import("../assets/checkout3d.353b65d29fa8.js");
 // checkout-bundle:end
 export function init() {
   const object = document.querySelector(".checkout-object");

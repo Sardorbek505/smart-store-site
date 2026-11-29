@@ -1,15 +1,15 @@
-# Подготовленная публикация с HTTP-заголовками
+# Запасная публикация через Cloudflare Worker (не используется)
 
-С 28 октября 2026 metov.store обслуживается Cloudflare Worker со статическими
-ресурсами. Подключены только `metov.store/*` и `www.metov.store/*`. GitHub Pages
-сохранён как origin для отката. Публикация preview и основного Worker подтверждена:
-[проверки и оставшиеся действия](../docs/deployment-2026-10-28.md).
+**Сейчас этот пакет не обслуживает metov.store.** 28 октября 2026 основной домен
+вернули на GitHub Pages (корень и www — DNS only), production-конфиг
+`edge/wrangler.jsonc` удалён: [возврат на GitHub Pages](../docs/return-to-github-pages.md).
+Здесь остался только необязательный preview-пакет и инструкция на случай,
+если основной домен снова решат отдавать через Worker.
 
-В ответах есть `nosniff`, `DENY`, ограничение разрешений и HSTS на 180 дней без
-`includeSubDomains`/preload. Отдельный CSP запрещает встраивание; точные script-хеши
-в HTML продолжают действовать. Настоящие 301 нормализуют www, `/index.html`,
-старый `/demo/` и адрес инструкции за один переход. `.html` страницы условий
-и настоящий статус 404 сохраняются. Preview получает `X-Robots-Tag: noindex`.
+Ограничение GitHub Pages: свои HTTP-заголовки задать нельзя. На основном домене
+сейчас нет `nosniff`, `X-Frame-Options: DENY`, `Permissions-Policy` и HSTS, а запрет
+встраивания через meta CSP (`frame-ancestors`) браузеры не применяют. Worker из
+этого пакета отдаёт эти заголовки — в preview и при возможном возврате.
 
 Пакет содержит 151 разрешённый публичный файл: страницы, JS, изображения,
 собранные ресурсы, лицензии и файлы подтверждения поиска. `.git`, `.env`,
@@ -35,7 +35,7 @@ npm run cf -- dev --config edge/wrangler.preview.jsonc --local --host preview.wo
 канонического домена. Браузерные проверки используют `SITE_TEST_URL=http://127.0.0.1:4181`.
 Проверены Chromium/WebKit, приватность, CSP, формы и документы без JavaScript.
 
-## Публикация из уже авторизованного Cloudflare-окружения
+## Публикация из уже авторизованного Cloudflare-окружения (если вернуть Worker)
 
 Сначала развернуть preview без маршрутов production:
 
@@ -44,13 +44,8 @@ npm run cf -- deploy --config edge/wrangler.preview.jsonc
 ```
 
 Проверить опубликованный preview, тариф/квоты Workers и сертификаты домена.
-Затем из того же подготовленного коммита:
-
-```sh
-npm run cf -- deploy --config edge/wrangler.jsonc
-```
-
-Production-конфигурация задаёт только `metov.store/*` и `www.metov.store/*`.
+Production-конфига в репозитории нет. При возврате его нужно создать заново
+(`edge/wrangler.jsonc`, история — в docs/return-to-github-pages.md); он должен задавать только `metov.store/*` и `www.metov.store/*`.
 Другие поддомены, «Завод», connect и магазины не входят в маршруты. Для Worker
 Route соответствующие DNS-записи должны быть проксированы Cloudflare; произвольные
 изменения DNS этим пакетом не выполняются. Для отката отключить эти два Worker Route:

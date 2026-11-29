@@ -1,17 +1,19 @@
 // Only fixed categories and the public build version leave the browser.
 // No exception messages, URLs, stack traces, form values or persistent IDs.
-const MODULES = new Set([
+export const MODULES = new Set([
   "viewport",
   "interface",
   "liquid-glass",
+  "features",
   "preview",
   "media",
+  "tour",
   "gallery",
   "downloads",
   "store",
   "story",
+  "depth",
   "checkout",
-  "micro-scenes",
   "analytics",
   "core",
 ]);
