@@ -94,3 +94,13 @@ test("global handlers ignore cancellation and never serialize an exception", asy
   );
   assert.ok(sent.every((item) => !item.body.includes("private")));
 });
+
+test("every module loaded by app.js can be reported", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { MODULES } = await import("../scripts/diagnostics.js");
+  const source = await readFile(new URL("../app.js", import.meta.url), "utf8");
+  const list = source.match(/allSettled\(\s*\[([^\]]+)\]/)[1];
+  const loaded = [...list.matchAll(/"([a-z-]+)"/g)].map((match) => match[1]);
+  assert.ok(loaded.length > 5);
+  for (const name of loaded) assert.ok(MODULES.has(name), name);
+});
